@@ -1,0 +1,78 @@
+{% extends "base.html" %}
+
+{% block title %}Dashboard - EduPredict{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <h1>Welcome, {{ user.username }}!</h1>
+    <p>Here is your performance snapshot.</p>
+</div>
+
+<div class="dashboard-grid">
+    <!-- Attendance Card -->
+    <div class="stat-card glass-panel">
+        <div class="stat-icon attendance">
+            <i class="fa-solid fa-clipboard-user"></i>
+        </div>
+        <div class="stat-info">
+            <h3>Attendance Health</h3>
+            <div class="stat-value">{{ "%.1f"|format(overall_attendance) }}%</div>
+            {% if overall_attendance < 75 and overall_attendance> 0 %}
+                <div class="stat-desc danger"><i class="fa-solid fa-triangle-exclamation"></i> Critical: Below 75%
+                    Target</div>
+                {% elif overall_attendance == 0 %}
+                <div class="stat-desc">No data yet</div>
+                {% else %}
+                <div class="stat-desc success"><i class="fa-solid fa-circle-check"></i> Looking good!</div>
+                {% endif %}
+        </div>
+    </div>
+
+    <!-- Tasks Card -->
+    <div class="stat-card glass-panel">
+        <div class="stat-icon tasks">
+            <i class="fa-solid fa-list-ul"></i>
+        </div>
+        <div class="stat-info">
+            <h3>Pending Tasks</h3>
+            <div class="stat-value">{{ pending_tasks_count }}</div>
+            {% if pending_tasks_count > 5 %}
+            <div class="stat-desc warning">Getting crowded. Stay focused!</div>
+            {% else %}
+            <div class="stat-desc">Manageable workload.</div>
+            {% endif %}
+        </div>
+    </div>
+
+    <!-- Coding Activity Card -->
+    <div class="stat-card glass-panel">
+        <div class="stat-icon coding">
+            <i class="fa-solid fa-laptop-code"></i>
+        </div>
+        <div class="stat-info">
+            <h3>Problems Solved</h3>
+            <div class="stat-value">{{ total_solved }}</div>
+            {% if total_solved > 100 %}
+            <div class="stat-desc success"><i class="fa-solid fa-fire"></i> Excellent progress!</div>
+            {% elif total_solved > 0 %}
+            <div class="stat-desc">Keep grinding!</div>
+            {% else %}
+            <div class="stat-desc">Start coding today.</div>
+            {% endif %}
+        </div>
+    </div>
+</div>
+
+<!-- Quick insights or recent activity can go here -->
+<div class="module-layout">
+    <div class="glass-panel" style="padding: 2rem;">
+        <h3>Quick Tips for Success</h3>
+        <ul style="margin-top: 1rem; color: var(--text-secondary); line-height: 1.6; padding-left: 1.2rem;">
+            <li>Maintain attendance above 75% for all core subjects.</li>
+            <li>Break down large projects into daily to-do tasks.</li>
+            <li>Solve at least 2 coding problems every week.</li>
+            <li>Use the CGPA Target tool before mid-term exams.</li>
+        </ul>
+    </div>
+</div>
+{% endblock %}

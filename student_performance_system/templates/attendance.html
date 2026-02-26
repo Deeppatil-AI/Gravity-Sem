@@ -1,0 +1,180 @@
+{% extends "base.html" %}
+
+{% block title %}Attendance Tracker - EduPredict{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <h1>Attendance Tracker</h1>
+    <p>Mark your lecture-wise attendance and stay above the 75% threshold.</p>
+</div>
+
+<!-- Date Selector -->
+<div class="date-selector glass-panel"
+    style="padding: 1rem 1.5rem; margin-bottom: 2rem; display: flex; align-items: center; gap: 1.5rem; flex-wrap: wrap;">
+    <div style="display: flex; align-items: center; gap: 0.75rem;">
+        <i class="fa-solid fa-calendar-days" style="color: var(--accent-primary); font-size: 1.2rem;"></i>
+        <span style="font-weight: 600; font-size: 1.1rem;">{{ day_name }}, {{ selected_date.strftime('%d %b %Y')
+            }}</span>
+    </div>
+    <form method="GET" action="{{ url_for('attendance') }}"
+        style="display: flex; align-items: center; gap: 0.75rem; margin-left: auto;">
+        <input type="date" name="date" value="{{ selected_date.isoformat() }}" class="form-control no-icon"
+            style="padding: 0.5rem 0.75rem; width: auto;" onchange="this.form.submit()">
+    </form>
+    {% if is_today %}
+    <span class="badge" style="background: rgba(59,130,246,0.2); color: #60a5fa; font-size: 0.8rem;">
+        <i class="fa-solid fa-clock"></i> Live: {{ current_time }}
+    </span>
+    {% endif %}
+</div>
+
+{% if not user.branch_id %}
+<div class="glass-panel" style="padding: 3rem; text-align: center;">
+    <i class="fa-solid fa-exclamation-triangle"
+        style="font-size: 3rem; color: var(--warning); margin-bottom: 1rem;"></i>
+    <h3>No Branch Assigned</h3>
+    <p style="color: var(--text-secondary); margin-top: 0.5rem;">Please contact admin or re-register with your branch
+        and section.</p>
+</div>
+{% elif slots|length == 0 %}
+<div class="glass-panel" style="padding: 3rem; text-align: center;">
+    <i class="fa-solid fa-couch"
+        style="font-size: 3rem; color: var(--text-secondary); opacity: 0.5; margin-bottom: 1rem;"></i>
+    <h3>No Lectures Scheduled</h3>
+    <p style="color: var(--text-secondary); margin-top: 0.5rem;">{{ day_name }} has no lectures for your timetable.
+        Enjoy the break!</p>
+</div>
+{% else %}
+<!-- Today's Schedule -->
+<form method="POST" action="{{ url_for('attendance') }}?date={{ selected_date.isoformat() }}">
+    <div class="lecture-schedule">
+        <h3 class="section-title"><i class="fa-solid fa-chalkboard-teacher"></i> {{ day_name }}'s Lectures</h3>
+
+        <div class="lecture-cards">
+            {% for slot in slots %}
+            {% set status = existing_records.get(slot.id, '') %}
+            {% set is_current = is_today and current_time >= slot.start_time and current_time < slot.end_time %} <div
+                class="lecture-card glass-panel {{ 'lecture-active' if is_current else '' }} {{ 'lecture-present' if status == 'present' else '' }} {{ 'lecture-absent' if status == 'absent' else '' }}"
+                id="lecture-{{ slot.id }}">
+
+                {% if is_current %}
+                <div class="live-indicator">
+                    <span class="live-dot"></span> LIVE NOW
+                </div>
+                {% endif %}
+
+                <div class="lecture-card-body">
+                    <div class="lecture-time">
+                        <i class="fa-regular fa-clock"></i>
+                        <span>{{ slot.start_time }} – {{ slot.end_time }}</span>
+                        <span class="slot-badge">Slot {{ slot.slot_number }}</span>
+                    </div>
+
+                    <div class="lecture-details">
+                        <h4 class="lecture-subject">
+                            {{ slot.subject_name }}
+                            <span class="type-badge {{ 'type-pr' if slot.subject_type == 'PR' else 'type-th' }}">
+                                {{ slot.subject_type }}
+                            </span>
+                        </h4>
+                        <p class="lecture-prof">
+                            <i class="fa-solid fa-user-tie"></i> {{ slot.professor or 'TBA' }}
+                            {% if slot.section %}
+                            <span class="section-tag">{{ slot.section }}</span>
+                            {% endif %}
+                        </p>
+                    </div>
+
+                    <div class="attendance-toggle">
+                        <input type="hidden" name="slot_{{ slot.id }}" value="{{ status }}" id="input-{{ slot.id }}">
+                        <button type="button"
+                            class="toggle-btn toggle-present {{ 'active' if status == 'present' else '' }}"
+                            onclick="setStatus({{ slot.id }}, 'present')" title="Present">
+                            <i class="fa-solid fa-check"></i>
+                        </button>
+                        <button type="button"
+                            class="toggle-btn toggle-absent {{ 'active' if status == 'absent' else '' }}"
+                            onclick="setStatus({{ slot.id }}, 'absent')" title="Absent">
+                            <i class="fa-solid fa-xmark"></i>
+                        </button>
+                    </div>
+                </div>
+        </div>
+        {% endfor %}
+    </div>
+
+    <button type="submit" class="btn-primary save-attendance-btn">
+        <i class="fa-solid fa-floppy-disk"></i> Save Attendance
+    </button>
+    </div>
+</form>
+{% endif %}
+
+<!-- Subject-Wise Summary -->
+{% if summary %}
+<div class="attendance-summary glass-panel" style="margin-top: 2rem; padding: 2rem;">
+    <h3 class="panel-header"><i class="fa-solid fa-chart-bar"></i> Subject-Wise Summary</h3>
+
+    <div style="overflow-x: auto;">
+        <table class="data-table">
+            <thead>
+                <tr>
+                    <th>Subject</th>
+                    <th>Attended / Total</th>
+                    <th>Percentage</th>
+                    <th>Progress</th>
+                    <th>Status</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for s in summary %}
+                <tr>
+                    <td style="font-weight: 600;">{{ s.subject }}</td>
+                    <td>{{ s.attended }} / {{ s.total }}</td>
+                    <td><strong>{{ "%.1f"|format(s.percentage) }}%</strong></td>
+                    <td>
+                        <div class="progress-bar-container">
+                            <div class="progress-bar-fill {{ 'progress-safe' if s.percentage >= 75 else 'progress-danger' }}"
+                                style="width: {{ s.percentage }}%;"></div>
+                        </div>
+                    </td>
+                    <td>
+                        {% if s.status == 'safe' %}
+                        <span class="badge success">Safe</span>
+                        {% elif s.status == 'critical' %}
+                        <span class="badge danger">Critical</span>
+                        {% else %}
+                        <span class="badge" style="background: rgba(255,255,255,0.1);">N/A</span>
+                        {% endif %}
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endif %}
+
+<script>
+    function setStatus(slotId, status) {
+        const input = document.getElementById('input-' + slotId);
+        const card = document.getElementById('lecture-' + slotId);
+        const presentBtn = card.querySelector('.toggle-present');
+        const absentBtn = card.querySelector('.toggle-absent');
+
+        // Toggle: if clicking the same status, unmark it
+        if (input.value === status) {
+            input.value = '';
+            presentBtn.classList.remove('active');
+            absentBtn.classList.remove('active');
+            card.classList.remove('lecture-present', 'lecture-absent');
+        } else {
+            input.value = status;
+            presentBtn.classList.toggle('active', status === 'present');
+            absentBtn.classList.toggle('active', status === 'absent');
+            card.classList.toggle('lecture-present', status === 'present');
+            card.classList.toggle('lecture-absent', status === 'absent');
+        }
+    }
+</script>
+{% endblock %}
