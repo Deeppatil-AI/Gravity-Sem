@@ -1,4 +1,4 @@
-# 🎓 EduPredict — Student Performance Prediction & Early Risk Identification System
+# ⚡ Nexus — Student Performance Prediction & Early Risk Identification System
 
 A full-stack web application for students to track their academic performance, attendance, coding activity, and goals — built with Flask, SQLite, and a modern dark glassmorphism UI.
 

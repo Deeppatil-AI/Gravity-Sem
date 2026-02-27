@@ -1,11 +1,26 @@
 {% extends "base.html" %}
 
-{% block title %}Dashboard - EduPredict{% endblock %}
+{% block title %}Dashboard - Nexus{% endblock %}
 
 {% block content %}
-<div class="page-header">
-    <h1>Welcome, {{ user.username }}!</h1>
-    <p>Here is your performance snapshot.</p>
+<div class="page-header"
+    style="display: flex; justify-content: space-between; align-items: flex-start; flex-wrap: wrap; gap: 1rem;">
+    <div>
+        <h1>Welcome, {{ user.username }}!</h1>
+        <p>Here is your performance snapshot.</p>
+    </div>
+    <div
+        style="text-align: left; background: rgba(20,20,35,0.6); padding: 1rem; border-radius: 12px; border: 1px solid var(--glass-border); max-width: 350px;">
+        <div style="display: flex; align-items: center; gap: 0.5rem; margin-bottom: 0.5rem;">
+            <span class="badge {{ risk_profile.color }}" style="font-size: 0.9rem; padding: 0.4rem 0.8rem;">
+                <i
+                    class="fa-solid {% if risk_profile.level == 'High Risk' %}fa-triangle-exclamation{% elif risk_profile.level == 'Moderate Risk' %}fa-circle-exclamation{% else %}fa-check-circle{% endif %}"></i>
+                {{ risk_profile.level }}
+            </span>
+        </div>
+        <p style="font-size: 0.85rem; color: var(--text-secondary); line-height: 1.4; margin: 0;">{{ risk_profile.advice
+            }}</p>
+    </div>
 </div>
 
 <div class="dashboard-grid">
@@ -63,11 +78,50 @@
     </div>
 </div>
 
+<!-- Analytics Charts -->
+<div class="module-layout" style="margin-bottom: 2rem;">
+    <!-- Attendance Bar Chart -->
+    <div class="glass-panel" style="padding: 1.5rem; height: 320px;">
+        <h3 style="font-size: 1.1rem; font-weight: 600; margin-bottom: 1rem; color: var(--text-primary);"><i
+                class="fa-solid fa-chart-simple"
+                style="color: var(--accent-secondary); margin-right: 0.5rem;"></i>Attendance by Subject</h3>
+        {% if chart_subjects|length > 0 %}
+        <div style="position: relative; height: 230px; width: 100%;">
+            <canvas id="attendanceChart"></canvas>
+        </div>
+        {% else %}
+        <div
+            style="height: 230px; display: flex; align-items: center; justify-content: center; color: var(--text-secondary); font-size: 0.9rem;">
+            No attendance data available yet.
+        </div>
+        {% endif %}
+    </div>
+
+    <!-- Coding Platform Doughnut Chart -->
+    <div class="glass-panel" style="padding: 1.5rem; height: 320px;">
+        <h3 style="font-size: 1.1rem; font-weight: 600; margin-bottom: 1rem; color: var(--text-primary);"><i
+                class="fa-solid fa-chart-pie" style="color: var(--accent-primary); margin-right: 0.5rem;"></i>Platform
+            Distribution</h3>
+        {% if chart_platforms|length > 0 %}
+        <div style="position: relative; height: 230px; width: 100%; display: flex; justify-content: center;">
+            <canvas id="codingChart"></canvas>
+        </div>
+        {% else %}
+        <div
+            style="height: 230px; display: flex; align-items: center; justify-content: center; color: var(--text-secondary); font-size: 0.9rem;">
+            No coding data available yet. Add some in Coding Stats!
+        </div>
+        {% endif %}
+    </div>
+</div>
+
 <!-- Quick insights or recent activity can go here -->
 <div class="module-layout">
     <div class="glass-panel" style="padding: 2rem;">
-        <h3>Quick Tips for Success</h3>
-        <ul style="margin-top: 1rem; color: var(--text-secondary); line-height: 1.6; padding-left: 1.2rem;">
+        <h3 style="font-size: 1.25rem; font-weight: 600; color: var(--text-primary); margin-bottom: 0.5rem;"><i
+                class="fa-solid fa-lightbulb" style="color: var(--warning); margin-right: 0.5rem;"></i>Quick Tips for
+            Success</h3>
+        <ul style="margin-top: 1rem; color: var(--text-secondary); line-height: 1.8; padding-left: 1.2rem;">
             <li>Maintain attendance above 75% for all core subjects.</li>
             <li>Break down large projects into daily to-do tasks.</li>
             <li>Solve at least 2 coding problems every week.</li>
@@ -75,4 +129,114 @@
         </ul>
     </div>
 </div>
+
+<script>
+    // Safe JSON dumps for Chart.js
+    const chartSubjects = {{ chart_subjects | tojson | safe }};
+    const chartAttendancePct = {{ chart_attendance_pct | tojson | safe }};
+
+    const chartPlatforms = {{ chart_platforms | tojson | safe }};
+    const chartProblems = {{ chart_problems | tojson | safe }};
+
+    // Aurora Theme Colors
+    const primaryAurora = 'rgba(236, 72, 153, 0.8)';
+    const secondaryAurora = 'rgba(139, 92, 246, 0.8)';
+    const tertiaryAurora = 'rgba(56, 189, 248, 0.8)';
+    const dangerAurora = 'rgba(244, 63, 94, 0.8)';
+    const textAurora = '#e2e8f0';
+    const gridAurora = 'rgba(255, 255, 255, 0.05)';
+
+    // Shared Tooltip styling
+    const tooltipConfig = {
+        backgroundColor: 'rgba(10, 10, 25, 0.95)',
+        titleFont: { family: 'Inter', size: 13, weight: '600' },
+        bodyFont: { family: 'Inter', size: 14 },
+        padding: 12,
+        borderColor: 'rgba(139, 92, 246, 0.3)',
+        borderWidth: 1,
+        cornerRadius: 8,
+        displayColors: true
+    };
+
+    // 1. Attendance Bar Chart
+    if (chartSubjects.length > 0) {
+        const ctxAtt = document.getElementById('attendanceChart').getContext('2d');
+
+        // Setup dynamic colors based on >75%
+        const bgColors = chartAttendancePct.map(pct => pct >= 75 ? secondaryAurora : dangerAurora);
+        const borderColors = chartAttendancePct.map(pct => pct >= 75 ? '#8b5cf6' : '#f43f5e');
+
+        new Chart(ctxAtt, {
+            type: 'bar',
+            data: {
+                labels: chartSubjects,
+                datasets: [{
+                    label: 'Attendance %',
+                    data: chartAttendancePct,
+                    backgroundColor: bgColors,
+                    borderColor: borderColors,
+                    borderWidth: 2,
+                    borderRadius: 6,
+                    maxBarThickness: 45
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: {
+                    legend: { display: false },
+                    tooltip: tooltipConfig
+                },
+                scales: {
+                    y: {
+                        beginAtZero: true,
+                        max: 100,
+                        grid: { color: gridAurora, borderDash: [4, 4], drawBorder: false },
+                        ticks: { color: textAurora, font: { family: 'Inter', size: 11 }, padding: 8 }
+                    },
+                    x: {
+                        grid: { display: false, drawBorder: false },
+                        ticks: { color: textAurora, font: { family: 'Inter', size: 11 }, maxRotation: 45, minRotation: 0, padding: 8 }
+                    }
+                }
+            }
+        });
+    }
+
+    // 2. Coding Doughnut Chart
+    if (chartPlatforms.length > 0) {
+        const ctxCod = document.getElementById('codingChart').getContext('2d');
+        new Chart(ctxCod, {
+            type: 'doughnut',
+            data: {
+                labels: chartPlatforms,
+                datasets: [{
+                    data: chartProblems,
+                    backgroundColor: [
+                        primaryAurora,
+                        secondaryAurora,
+                        tertiaryAurora,
+                        'rgba(16, 185, 129, 0.8)',
+                        'rgba(245, 158, 11, 0.8)'
+                    ],
+                    borderWidth: 2,
+                    borderColor: 'rgba(5, 5, 20, 1)',
+                    hoverOffset: 6
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                cutout: '65%',
+                plugins: {
+                    legend: {
+                        position: 'right',
+                        labels: { color: textAurora, font: { family: 'Inter', size: 12 }, padding: 20 }
+                    },
+                    tooltip: tooltipConfig
+                }
+            }
+        });
+    }
+</script>
 {% endblock %}

@@ -1,6 +1,6 @@
 {% extends "base.html" %}
 
-{% block title %}To-Do List - EduPredict{% endblock %}
+{% block title %}To-Do List - Nexus{% endblock %}
 
 {% block content %}
 <div class="page-header">
@@ -49,7 +49,8 @@
             <div class="record-item" style="border-left: 4px solid var(--warning);">
                 <div class="record-info">
                     <h4>{{ task.task }}</h4>
-                    <p><span class="badge" style="background: rgba(255,255,255,0.1); margin-right: 0.5rem;">{{
+                    <p><span class="badge"
+                            style="background: var(--bg-tertiary); color: var(--text-secondary); margin-right: 0.5rem;">{{
                             task.type|capitalize }}</span> Added on {{ task.date_added.strftime('%b %d, %Y') }}</p>
                 </div>
                 <div class="record-actions">
@@ -79,8 +80,9 @@
             {% for task in completed %}
             <div class="record-item" style="border-left: 4px solid var(--success); opacity: 0.7;">
                 <div class="record-info">
-                    <h4 style="text-decoration: line-through;">{{ task.task }}</h4>
-                    <p><span class="badge" style="background: rgba(255,255,255,0.1); margin-right: 0.5rem;">{{
+                    <h4 style="text-decoration: line-through; color: var(--text-muted);">{{ task.task }}</h4>
+                    <p><span class="badge"
+                            style="background: var(--bg-tertiary); color: var(--text-secondary); margin-right: 0.5rem;">{{
                             task.type|capitalize }}</span> Completed</p>
                 </div>
                 <div class="record-actions">

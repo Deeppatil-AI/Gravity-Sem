@@ -9,20 +9,22 @@
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
     <!-- FontAwesome for icons -->
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Chart.js -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
 
     <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
     {% block head %}{% endblock %}
 </head>
 
-<body class="dark-theme">
+<body class="bg-primary">
 
     {% if current_user.is_authenticated %}
     <div class="app-container">
         <!-- Sidebar Navigation -->
         <nav class="sidebar glass-panel">
             <div class="sidebar-header">
-                <i class="fa-solid fa-graduation-cap logo-icon"></i>
-                <h2>EduPredict</h2>
+                <i class="fa-solid fa-bolt logo-icon"></i>
+                <h2>Nexus</h2>
             </div>
             <ul class="nav-links">
                 <li><a href="{{ url_for('dashboard') }}"
@@ -37,6 +39,8 @@
                             class="fa-solid fa-list-check"></i> To-Do List</a></li>
                 <li><a href="{{ url_for('coding') }}" class="{{ 'active' if request.endpoint == 'coding' else '' }}"><i
                             class="fa-solid fa-code"></i> Coding Stats</a></li>
+                <li><a href="{{ url_for('timer') }}" class="{{ 'active' if request.endpoint == 'timer' else '' }}"><i
+                            class="fa-solid fa-stopwatch"></i> Study Timer</a></li>
             </ul>
             <div class="sidebar-footer">
                 <div class="user-info">

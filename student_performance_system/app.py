@@ -172,6 +172,50 @@ def get_attendance_summary(user):
     summary.sort(key=lambda x: (0 if x['status'] == 'critical' else 1, x['subject']))
     return summary
 
+def calculate_risk_score(summary, todos, coding_stats):
+    """Calculate an early risk profile based on student data."""
+    risk_level = 'Low Risk'
+    risk_color = 'success'
+    advice = 'Keep up the excellent work! You are on track.'
+    
+    # Check attendance risk
+    low_attendance_subjects = [s for s in summary if s['percentage'] < 75 and s['total'] > 0]
+    
+    # Check tasks risk
+    pending_tasks = len(todos)
+    
+    # Check coding risk 
+    total_solved = sum(c.problems_solved for c in coding_stats)
+    
+    risk_factors = 0
+    if len(low_attendance_subjects) >= 2:
+        risk_factors += 2
+    elif len(low_attendance_subjects) == 1:
+        risk_factors += 1
+        
+    if pending_tasks > 10:
+        risk_factors += 2
+    elif pending_tasks > 5:
+        risk_factors += 1
+        
+    if total_solved == 0:
+        risk_factors += 1
+        
+    if risk_factors >= 3:
+        risk_level = 'High Risk'
+        risk_color = 'danger'
+        advice = 'Critical: Immediate action needed. Improve attendance and clear pending tasks.'
+    elif risk_factors >= 1:
+        risk_level = 'Moderate Risk'
+        risk_color = 'warning'
+        advice = 'Warning: You are falling behind in some areas. Focus on pending tasks or attendance.'
+        
+    return {
+        'level': risk_level,
+        'color': risk_color,
+        'advice': advice
+    }
+
 
 @app.route('/dashboard')
 @login_required
@@ -186,11 +230,26 @@ def dashboard():
 
     total_solved = sum(c.problems_solved for c in coding_stats)
 
+    # Calculate Risk Score
+    risk_profile = calculate_risk_score(summary, todos, coding_stats)
+    
+    # Prepare Data for Chart.js
+    chart_subjects = [s['subject'] for s in summary]
+    chart_attendance_pct = [s['percentage'] for s in summary]
+    
+    chart_platforms = [c.platform for c in coding_stats]
+    chart_problems = [c.problems_solved for c in coding_stats]
+
     return render_template('dashboard.html',
                            user=current_user,
                            overall_attendance=overall_attendance,
                            pending_tasks_count=len(todos),
-                           total_solved=total_solved)
+                           total_solved=total_solved,
+                           risk_profile=risk_profile,
+                           chart_subjects=chart_subjects,
+                           chart_attendance_pct=chart_attendance_pct,
+                           chart_platforms=chart_platforms,
+                           chart_problems=chart_problems)
 
 
 @app.route('/attendance', methods=['GET', 'POST'])
@@ -269,6 +328,11 @@ def attendance():
 @login_required
 def cgpa():
     return render_template('cgpa.html', user=current_user)
+
+@app.route('/timer', methods=['GET'])
+@login_required
+def timer():
+    return render_template('timer.html', user=current_user)
 
 @app.route('/todo', methods=['GET', 'POST'])
 @login_required

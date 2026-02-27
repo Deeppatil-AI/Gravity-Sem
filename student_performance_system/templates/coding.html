@@ -1,6 +1,6 @@
 {% extends "base.html" %}
 
-{% block title %}Coding Activity - EduPredict{% endblock %}
+{% block title %}Coding Activity - Nexus{% endblock %}
 
 {% block content %}
 <div class="page-header">
@@ -45,7 +45,7 @@
         <div class="dashboard-grid" style="grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));">
             {% for stat in stats %}
             <div class="stat-card"
-                style="background: rgba(15, 23, 42, 0.4); border: 1px solid var(--glass-border); border-radius: 12px; padding: 1.5rem; display: flex; flex-direction: column; gap: 1rem; position: relative;">
+                style="background: var(--bg-secondary); border: 1px solid var(--border-color); border-radius: 12px; padding: 1.5rem; display: flex; flex-direction: column; gap: 1rem; position: relative;">
 
                 <form method="POST" action="{{ url_for('delete_coding', id=stat.id) }}"
                     style="position: absolute; top: 1rem; right: 1rem;">

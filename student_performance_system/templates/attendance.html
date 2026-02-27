@@ -1,6 +1,6 @@
 {% extends "base.html" %}
 
-{% block title %}Attendance Tracker - EduPredict{% endblock %}
+{% block title %}Attendance Tracker - Nexus{% endblock %}
 
 {% block content %}
 <div class="page-header">
@@ -144,7 +144,8 @@
                         {% elif s.status == 'critical' %}
                         <span class="badge danger">Critical</span>
                         {% else %}
-                        <span class="badge" style="background: rgba(255,255,255,0.1);">N/A</span>
+                        <span class="badge"
+                            style="background: var(--bg-tertiary); color: var(--text-secondary);">N/A</span>
                         {% endif %}
                     </td>
                 </tr>
