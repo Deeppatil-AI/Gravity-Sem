@@ -13,7 +13,7 @@
         style="display: flex; flex-direction: column; align-items: center; justify-content: center; min-height: 400px; text-align: center;">
 
         <div class="timer-display"
-            style="font-size: 6rem; font-weight: 700; font-variant-numeric: tabular-nums; color: var(--text-primary); text-shadow: 0 0 20px rgba(139, 92, 246, 0.5); margin-bottom: 2rem;">
+            style="font-size: 6rem; font-weight: 700; font-variant-numeric: tabular-nums; margin-bottom: 2rem;">
             <span id="minutes">25</span>:<span id="seconds">00</span>
         </div>
 
@@ -22,18 +22,13 @@
                 Session</span>
         </div>
 
-        <div class="timer-controls" style="display: flex; gap: 1rem; margin-bottom: 2rem;">
-            <button id="start-btn" class="btn btn-primary" style="width: 120px;"><i class="fa-solid fa-play"></i>
-                Start</button>
-            <button id="pause-btn" class="btn btn-secondary" style="width: 120px;"><i class="fa-solid fa-pause"></i>
-                Pause</button>
-            <button id="reset-btn" class="btn btn-danger"
-                style="width: 120px; background: transparent; border: 1px solid var(--danger);"><i
-                    class="fa-solid fa-rotate-right"></i> Reset</button>
+        <div class="timer-controls">
+            <button type="button" id="start-btn" class="btn-primary timer-btn"><i class="fa-solid fa-play"></i> Start</button>
+            <button type="button" id="pause-btn" class="btn-secondary timer-btn"><i class="fa-solid fa-pause"></i> Pause</button>
+            <button type="button" id="reset-btn" class="glass-btn timer-btn timer-reset-btn"><i class="fa-solid fa-rotate-right"></i> Reset</button>
         </div>
 
-        <div class="timer-settings"
-            style="display: flex; gap: 1rem; align-items: center; justify-content: center; background: rgba(255, 255, 255, 0.05); padding: 1rem; border-radius: 8px; border: 1px solid var(--glass-border);">
+        <div class="timer-settings">
             <div>
                 <label for="study-input"
                     style="display: block; font-size: 0.85rem; color: var(--text-secondary); margin-bottom: 0.3rem;">Study
@@ -49,8 +44,7 @@
                     style="width: 100px; text-align: center;">
             </div>
             <div style="display: flex; align-items: flex-end;">
-                <button id="set-settings-btn" class="btn btn-secondary" style="padding: 0.6rem 1rem;"><i
-                        class="fa-solid fa-gear"></i> Set</button>
+                <button type="button" id="set-settings-btn" class="btn-secondary" style="padding: 0.6rem 1rem;"><i class="fa-solid fa-gear"></i> Set</button>
             </div>
         </div>
 
@@ -65,8 +59,7 @@
             <li><strong>4.</strong> When the timer rings, take your scheduled break.</li>
         </ul>
 
-        <div
-            style="margin-top: 2rem; padding: 1.5rem; background: rgba(139, 92, 246, 0.1); border-radius: 12px; border: 1px solid rgba(139, 92, 246, 0.3);">
+        <div class="timer-status-box">
             <h3 style="font-size: 1rem; margin-bottom: 0.5rem; color: #c4b5fd;">Current Status</h3>
             <p id="status-message" style="color: var(--text-secondary);">Timer is ready. Press Start to begin!</p>
         </div>

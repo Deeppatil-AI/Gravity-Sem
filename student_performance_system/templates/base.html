@@ -5,8 +5,8 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>{% block title %}Student System{% endblock %}</title>
-    <!-- Google Fonts -->
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <!-- Google Fonts - Source Sans 3 for a clean, readable look -->
+    <link href="https://fonts.googleapis.com/css2?family=Source+Sans+3:wght@400;500;600;700&display=swap" rel="stylesheet">
     <!-- FontAwesome for icons -->
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
     <!-- Chart.js -->
@@ -14,11 +14,25 @@
 
     <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
     {% block head %}{% endblock %}
+
+    <!-- Prevent Theme Flash -->
+    <script>
+        const savedTheme = localStorage.getItem('nexusTheme');
+        if (savedTheme) {
+            document.documentElement.setAttribute('data-theme', savedTheme);
+        }
+    </script>
 </head>
 
 <body class="bg-primary">
+    <!-- Global Loading Spinner -->
+    <div id="global-spinner">
+        <div class="spinner-circle"></div>
+    </div>
 
     {% if current_user.is_authenticated %}
+    <!-- Mobile sidebar overlay -->
+    <div id="sidebar-overlay" class="sidebar-overlay"></div>
     <div class="app-container">
         <!-- Sidebar Navigation -->
         <nav class="sidebar glass-panel">
@@ -28,18 +42,18 @@
             </div>
             <ul class="nav-links">
                 <li><a href="{{ url_for('dashboard') }}"
-                        class="{{ 'active' if request.endpoint == 'dashboard' else '' }}"><i
+                        class="nav-link {{ 'active' if request.endpoint == 'dashboard' else '' }}"><i
                             class="fa-solid fa-house"></i> Dashboard</a></li>
                 <li><a href="{{ url_for('attendance') }}"
-                        class="{{ 'active' if request.endpoint == 'attendance' else '' }}"><i
+                        class="nav-link {{ 'active' if request.endpoint == 'attendance' else '' }}"><i
                             class="fa-solid fa-calendar-check"></i> Attendance</a></li>
-                <li><a href="{{ url_for('cgpa') }}" class="{{ 'active' if request.endpoint == 'cgpa' else '' }}"><i
+                <li><a href="{{ url_for('cgpa') }}" class="nav-link {{ 'active' if request.endpoint == 'cgpa' else '' }}"><i
                             class="fa-solid fa-calculator"></i> CGPA Target</a></li>
-                <li><a href="{{ url_for('todo') }}" class="{{ 'active' if request.endpoint == 'todo' else '' }}"><i
+                <li><a href="{{ url_for('todo') }}" class="nav-link {{ 'active' if request.endpoint == 'todo' else '' }}"><i
                             class="fa-solid fa-list-check"></i> To-Do List</a></li>
-                <li><a href="{{ url_for('coding') }}" class="{{ 'active' if request.endpoint == 'coding' else '' }}"><i
+                <li><a href="{{ url_for('coding') }}" class="nav-link {{ 'active' if request.endpoint == 'coding' else '' }}"><i
                             class="fa-solid fa-code"></i> Coding Stats</a></li>
-                <li><a href="{{ url_for('timer') }}" class="{{ 'active' if request.endpoint == 'timer' else '' }}"><i
+                <li><a href="{{ url_for('timer') }}" class="nav-link {{ 'active' if request.endpoint == 'timer' else '' }}"><i
                             class="fa-solid fa-stopwatch"></i> Study Timer</a></li>
             </ul>
             <div class="sidebar-footer">
@@ -67,7 +81,10 @@
         <main class="main-content">
             <header class="topbar">
                 <button id="mobile-menu-btn" class="glass-btn"><i class="fa-solid fa-bars"></i></button>
-                <div class="topbar-right">
+                <div class="topbar-right" style="display: flex; align-items: center;">
+                    <button id="theme-toggle" class="theme-toggle-btn" title="Toggle Light/Dark Mode">
+                        <i class="fa-solid fa-moon"></i>
+                    </button>
                     <div class="date-widget" id="current-date"></div>
                 </div>
             </header>
@@ -86,7 +103,7 @@
                 {% endwith %}
             </div>
 
-            <div class="content-wrapper">
+            <div class="content-wrapper section-transition">
                 {% block content %}{% endblock %}
             </div>
         </main>
