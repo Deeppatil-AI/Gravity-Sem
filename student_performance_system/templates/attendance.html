@@ -19,11 +19,16 @@
     <form method="GET" action="{{ url_for('attendance') }}"
         style="display: flex; align-items: center; gap: 0.75rem; margin-left: auto;">
         <input type="date" name="date" value="{{ selected_date.isoformat() }}" class="form-control no-icon"
-            style="padding: 0.5rem 0.75rem; width: auto;" onchange="this.form.submit()">
+            style="padding: 0.5rem 0.75rem; width: auto;" max="{{ today.isoformat() }}" onchange="this.form.submit()">
     </form>
     {% if is_today %}
     <span class="badge live-badge">
         <i class="fa-solid fa-clock"></i> Live: {{ current_time }}
+    </span>
+    {% endif %}
+    {% if holiday_name %}
+    <span class="badge holiday-badge">
+        <i class="fa-solid fa-umbrella-beach"></i> Holiday: {{ holiday_name }}
     </span>
     {% endif %}
 </div>
@@ -43,6 +48,25 @@
     <h3>No Lectures Scheduled</h3>
     <p style="color: var(--text-secondary); margin-top: 0.5rem;">{{ day_name }} has no lectures for your timetable.
         Enjoy the break!</p>
+</div>
+{% else %}
+{% if is_future %}
+<div class="glass-panel" style="padding: 3rem; text-align: center;">
+    <i class="fa-solid fa-calendar-xmark"
+        style="font-size: 3rem; color: var(--warning); margin-bottom: 1rem;"></i>
+    <h3>Future Date Selected</h3>
+    <p style="color: var(--text-secondary); margin-top: 0.5rem;">
+        You can only mark attendance for today or past dates.
+    </p>
+</div>
+{% elif holiday_name %}
+<div class="glass-panel" style="padding: 3rem; text-align: center;">
+    <i class="fa-solid fa-umbrella-beach"
+        style="font-size: 3rem; color: var(--accent-primary); margin-bottom: 1rem;"></i>
+    <h3>Holiday - {{ holiday_name }}</h3>
+    <p style="color: var(--text-secondary); margin-top: 0.5rem;">
+        No lectures are scheduled on this festival holiday.
+    </p>
 </div>
 {% else %}
 <!-- Today's Schedule -->
@@ -109,6 +133,7 @@
     </div>
 </form>
 {% endif %}
+{% endif %}
 
 <!-- Subject-Wise Summary -->
 {% if summary %}
@@ -155,6 +180,62 @@
     </div>
 </div>
 {% endif %}
+
+<!-- Subject abbreviation legend (branch-specific) -->
+<div class="glass-panel" style="margin-top: 1.5rem; padding: 1.5rem;">
+    <h3 class="panel-header"><i class="fa-solid fa-book-open"></i> Subject Legend</h3>
+    <p style="color: var(--text-secondary); font-size: 0.9rem; margin-bottom: 0.75rem;">
+        Short forms used in your branch timetable:
+    </p>
+
+    {% if user.branch and user.branch.name == 'AIML' %}
+    <div class="legend-grid" style="display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 0.4rem 1.5rem; font-size: 0.9rem;">
+        <span><strong>PSI</strong> — Problem Solving &amp; Implementation</span>
+        <span><strong>AI</strong> — Artificial Intelligence</span>
+        <span><strong>DAA</strong> — Design &amp; Analysis of Algorithms</span>
+        <span><strong>DBMS</strong> — Database Management Systems</span>
+        <span><strong>OE</strong> — Open Elective</span>
+        <span><strong>UHV</strong> — Universal Human Values</span>
+        <span><strong>DTL</strong> — Digital Transformation Lab</span>
+        <span><strong>PL-II</strong> — Programming Laboratory–II</span>
+        <span><strong>Sem Project</strong> — Semester Project</span>
+        <span><strong>Library Hour</strong> — Library / Self‑Study Hour</span>
+    </div>
+
+    {% elif user.branch and user.branch.name == 'AIDS' %}
+    <div class="legend-grid" style="display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 0.4rem 1.5rem; font-size: 0.9rem;">
+        <span><strong>BDA</strong> — Big Data Analytics</span>
+        <span><strong>ML</strong> — Machine Learning</span>
+        <span><strong>ADS</strong> — Advanced Data Structures</span>
+        <span><strong>DBMS-II</strong> — Database Management Systems–II</span>
+        <span><strong>OE</strong> — Open Elective</span>
+        <span><strong>UHV</strong> — Universal Human Values</span>
+        <span><strong>DTL</strong> — Digital Transformation Lab</span>
+        <span><strong>PL-II</strong> — Mini Project (AIDS)</span>
+        <span><strong>Domain Project</strong> — Domain Project (AIDS)</span>
+        <span><strong>Library / Reading</strong> — Library / Self‑Study Hour</span>
+    </div>
+
+    {% elif user.branch and user.branch.name == 'IT' %}
+    <div class="legend-grid" style="display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 0.4rem 1.5rem; font-size: 0.9rem;">
+        <span><strong>CN</strong> — Computer Networks</span>
+        <span><strong>WT</strong> — Web Technologies</span>
+        <span><strong>ADBMS</strong> — Advanced Database Management Systems</span>
+        <span><strong>SEPM</strong> — Software Engineering &amp; Project Management</span>
+        <span><strong>OE</strong> — Open Elective</span>
+        <span><strong>UHV</strong> — Universal Human Values</span>
+        <span><strong>DTL</strong> — Digital Transformation Lab</span>
+        <span><strong>PL-II</strong> — Mini Project (IT)</span>
+        <span><strong>Domain Project</strong> — Domain Project (IT)</span>
+        <span><strong>Library / Reading</strong> — Library / Self‑Study Hour</span>
+    </div>
+
+    {% else %}
+    <p style="color: var(--text-secondary); font-size: 0.9rem;">
+        Branch information is missing, so subject expansions are not available.
+    </p>
+    {% endif %}
+</div>
 
 <script>
     function setStatus(slotId, status) {

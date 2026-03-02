@@ -58,7 +58,7 @@ Go to **http://localhost:5000**
 student_performance_system/
 ├── app.py                  # Main Flask application & routes
 ├── models.py               # Database models (User, Branch, Attendance, etc.)
-├── seed_timetable.py       # Timetable seed script (AIML branch)
+├── seed_timetable.py       # Timetable seed script (AIML, AIDS, IT)
 ├── requirements.txt        # Python dependencies
 ├── instance/
 │   └── database.db         # SQLite database (auto-created)
@@ -83,7 +83,8 @@ student_performance_system/
 | Branch | Status |
 |--------|--------|
 | SY BTech AIML | ✅ Added |
-| Others | 🕐 Coming soon |
+| SY BTech AIDS | ✅ Added |
+| SY BTech IT   | ✅ Added |
 
 ---
 

@@ -987,6 +987,13 @@ select.form-control {
     background: rgba(13, 148, 136, 0.12);
 }
 
+.holiday-badge {
+    background: var(--warning-bg);
+    color: var(--warning);
+    font-size: 0.8rem;
+    margin-left: 0.75rem;
+}
+
 /* LIVE NOW indicator */
 .live-indicator {
     position: absolute;
@@ -1450,6 +1457,10 @@ select.form-control {
     padding: 1.25rem;
     transition: all 0.3s ease;
     max-width: 360px;
+}
+
+[data-theme="light"] .risk-card {
+    background: linear-gradient(135deg, #fef9c3 0%, #fee2e2 100%);
 }
 
 .risk-card:hover {

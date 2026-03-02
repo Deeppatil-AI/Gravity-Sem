@@ -20,6 +20,20 @@ app.config['UPLOAD_FOLDER'] = UPLOAD_FOLDER
 app.config['MAX_CONTENT_LENGTH'] = 2 * 1024 * 1024  # 2MB max
 os.makedirs(UPLOAD_FOLDER, exist_ok=True)
 
+# Festival / public holidays for the current academic semester (2025-26)
+# Only major festival holidays that affect lectures are included here.
+HOLIDAYS = {
+    date(2026, 2, 18): "Shivaji Maharaj Jayanti",
+    date(2026, 3, 3): "Dhulivandan",
+    date(2026, 3, 18): "Gudhi Padwa",
+    date(2026, 3, 21): "Ramjan Eid",
+    date(2026, 3, 26): "Shriram Navami",
+    date(2026, 3, 31): "Mahavir Jayanti",
+    date(2026, 4, 3): "Good Friday",
+    date(2026, 4, 14): "Dr. Babasaheb Ambedkar Jayanti",
+    date(2026, 6, 27): "Bakrid",
+}
+
 def allowed_file(filename):
     return '.' in filename and filename.rsplit('.', 1)[1].lower() in ALLOWED_EXTENSIONS
 
@@ -256,18 +270,27 @@ def dashboard():
 @login_required
 def attendance():
     # Get selected date (default is today)
-    selected_date_str = request.args.get('date', date.today().isoformat())
+    today = date.today()
+    selected_date_str = request.args.get('date', today.isoformat())
     try:
         selected_date = date.fromisoformat(selected_date_str)
     except ValueError:
-        selected_date = date.today()
+        selected_date = today
 
     day_name = calendar.day_name[selected_date.weekday()]  # Monday, Tuesday, etc.
 
     # Get today's slots for this user
     slots = get_user_slots_for_day(current_user, day_name)
 
+    # Disallow marking attendance for future dates
+    is_future = selected_date > today
+    holiday_name = HOLIDAYS.get(selected_date)
+
     if request.method == 'POST':
+        if is_future:
+            flash('You can only mark attendance for today or past dates.', category='error')
+            return redirect(url_for('attendance', date=today.isoformat()))
+
         # Save attendance for each slot
         for slot in slots:
             status = request.form.get(f'slot_{slot.id}')
@@ -308,7 +331,7 @@ def attendance():
     current_time_str = now.strftime('%H:%M')
 
     # Determine if the selected date is today
-    is_today = (selected_date == date.today())
+    is_today = (selected_date == today)
 
     # Subject-wise summary
     summary = get_attendance_summary(current_user)
@@ -318,9 +341,12 @@ def attendance():
                            slots=slots,
                            existing_records=existing_records,
                            selected_date=selected_date,
+                           today=today,
                            day_name=day_name,
                            current_time=current_time_str,
                            is_today=is_today,
+                           is_future=is_future,
+                           holiday_name=holiday_name,
                            summary=summary)
 
 

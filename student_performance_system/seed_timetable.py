@@ -1,11 +1,11 @@
 """
-Seed script to populate AIML timetable data.
+Seed script to populate timetable data for multiple branches.
 Run once: python seed_timetable.py
 """
 from app import app, db
 from models import Branch, TimetableSlot
 
-# Teaching Staff mapping
+# Teaching Staff mapping (shared across branches that use these subjects)
 PROFESSORS = {
     'PSI': 'Prof. A.B.Patil',
     'AI': 'Prof. Tushant Tayade',
@@ -39,10 +39,13 @@ def get_professor(subject, stype='TH', section=None):
     return PROFESSORS.get(subject, '')
 
 # Timetable definition: list of (slot, start, end, day, subject, type, section)
-TIMETABLE = []
+# NOTE: For simplicity, all branches share the same time grid
+# but we will remap subject names per branch while seeding so
+# that AIML / AIDS / IT each get their own subject set.
+TIMETABLE_AIML = []
 
 def add_slot(slot, start, end, day, subject, stype='TH', section=None):
-    TIMETABLE.append((slot, start, end, day, subject, stype, section))
+    TIMETABLE_AIML.append((slot, start, end, day, subject, stype, section))
 
 # ---- SLOT 1: 09:20 - 10:10 ----
 for day in ['Monday', 'Tuesday', 'Wednesday', 'Thursday']:
@@ -127,7 +130,7 @@ def seed():
         TimetableSlot.query.delete()
         db.session.commit()
 
-        # Get or create AIML branch
+        # Get or create branches
         aiml = Branch.query.filter_by(name='AIML').first()
         if not aiml:
             aiml = Branch(
@@ -136,27 +139,85 @@ def seed():
                 year='SY BTech'
             )
             db.session.add(aiml)
-            db.session.flush()  # get aiml.id
+            db.session.flush()
 
-        # Insert timetable slots
-        for slot_num, start, end, day, subject, stype, section in TIMETABLE:
-            prof = get_professor(subject, stype, section)
-            slot = TimetableSlot(
-                branch_id=aiml.id,
-                day=day,
-                slot_number=slot_num,
-                start_time=start,
-                end_time=end,
-                subject_name=subject,
-                subject_type=stype,
-                section=section,
-                professor=prof
+        aids = Branch.query.filter_by(name='AIDS').first()
+        if not aids:
+            aids = Branch(
+                name='AIDS',
+                full_name='Artificial Intelligence & Data Science',
+                year='SY BTech'
             )
-            db.session.add(slot)
+            db.session.add(aids)
+            db.session.flush()
+
+        it = Branch.query.filter_by(name='IT').first()
+        if not it:
+            it = Branch(
+                name='IT',
+                full_name='Information Technology',
+                year='SY BTech'
+            )
+            db.session.add(it)
+            db.session.flush()
+
+        branches = [aiml, aids, it]
+
+        # Subject name remapping per branch so attendance views
+        # clearly show different timetables for AIML / AIDS / IT.
+        subject_map_by_branch = {
+            'AIML': {
+                # keep original AIML subjects
+            },
+            'AIDS': {
+                'PSI': 'BDA',
+                'AI': 'ML',
+                'DAA': 'ADS',
+                'DBMS': 'DBMS-II',
+                'OE': 'Open Elective (AIDS)',
+                'UHV': 'UHV',
+                'DTL': 'DTL',
+                'PL-II': 'Mini Project (AIDS)',
+                'Sem Project': 'Domain Project (AIDS)',
+                'Library Hour': 'Library / Reading',
+            },
+            'IT': {
+                'PSI': 'CN',
+                'AI': 'SEPM',
+                'DAA': 'WT',
+                'DBMS': 'ADBMS',
+                'OE': 'Open Elective (IT)',
+                'UHV': 'UHV',
+                'DTL': 'DTL',
+                'PL-II': 'Mini Project (IT)',
+                'Sem Project': 'Domain Project (IT)',
+                'Library Hour': 'Library / Reading',
+            },
+        }
+
+        # Insert timetable slots for each branch
+        for branch in branches:
+            subj_map = subject_map_by_branch.get(branch.name, {})
+            for slot_num, start, end, day, subject, stype, section in TIMETABLE_AIML:
+                mapped_subject = subj_map.get(subject, subject)
+                prof = get_professor(mapped_subject, stype, section)
+                slot = TimetableSlot(
+                    branch_id=branch.id,
+                    day=day,
+                    slot_number=slot_num,
+                    start_time=start,
+                    end_time=end,
+                    subject_name=mapped_subject,
+                    subject_type=stype,
+                    section=section,
+                    professor=prof
+                )
+                db.session.add(slot)
 
         db.session.commit()
-        count = TimetableSlot.query.filter_by(branch_id=aiml.id).count()
-        print(f"✅ Seeded AIML branch with {count} timetable slots.")
+        for branch in branches:
+            count = TimetableSlot.query.filter_by(branch_id=branch.id).count()
+            print(f"✅ Seeded {branch.name} branch with {count} timetable slots.")
 
 
 if __name__ == '__main__':
