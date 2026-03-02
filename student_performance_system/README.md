@@ -31,8 +31,8 @@ A full-stack web application for students to track their academic performance, a
 ### 1. Install Dependencies
 
 ```bash
-pip install -r requirements.txt
-```
+
+```pip install -r requirements.txt
 
 ### 2. Seed the Timetable (first time only)
 
